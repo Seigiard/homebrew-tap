@@ -1,6 +1,6 @@
 cask "keylet" do
-  version "0.1.1"
-  sha256 "56b13cfb2ed6fe2730209cec8b5dd0683a95d44a554e01626f813ac2051b23fd"
+  version "0.1.2"
+  sha256 "02006417cce64f35f249253e8e3aa7c0b6c41c3baf1d0132882e5d65f63ee2e7"
 
   url "https://github.com/Seigiard/Keylet/releases/download/v#{version}/Keylet.zip"
   name "Keylet"
@@ -21,7 +21,7 @@ cask "keylet" do
   zap trash: "~/Library/Preferences/dev.seigiard.Keylet.plist"
 
   caveats <<~EOS
-    Keylet is ad hoc signed and has not been notarized by Apple.
+    Keylet uses a self-signed certificate and has not been notarized by Apple.
     Review the setup instructions at https://github.com/Seigiard/Keylet before enabling keyboard access.
   EOS
 end

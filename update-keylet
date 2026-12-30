@@ -12,7 +12,10 @@ for file in Keylet.zip Keylet.zip.sha256; do
 done
 digest=$(shasum -a 256 "$work/Keylet.zip" | cut -d ' ' -f1)
 grep -Fxq "$digest  Keylet.zip" "$work/Keylet.zip.sha256"
-unzip -p "$work/Keylet.zip" Keylet.app/Contents/Info.plist > "$work/Info.plist"
-test "$(plutil -extract CFBundleShortVersionString raw "$work/Info.plist")" = "$version"
+ditto -x -k "$work/Keylet.zip" "$work/archive"
+app="$work/archive/Keylet.app"
+codesign --verify --strict --all-architectures \
+    -R='identifier "dev.seigiard.Keylet" and certificate leaf = H"4B1AEBA7B2AD71E30A26112072C2D922248AE3DD"' "$app"
+test "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" = "$version"
 sed -E -i '' -e "s/^  version .*/  version \"$version\"/" \
     -e "s/^  sha256 .*/  sha256 \"$digest\"/" Casks/keylet.rb
