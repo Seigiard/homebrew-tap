@@ -1,6 +1,6 @@
 cask "keylet" do
-  version "0.1.3"
-  sha256 "c999b76cda18a0dab4ca17bd713dbe7e63e250094d86d866e9931c7ca0fef638"
+  version "0.1.4"
+  sha256 "d3d07b3427fe6d9feeb83f60455f2365fc5741fce47a0ed41eaf6e74f8ce5e10"
 
   url "https://github.com/Seigiard/Keylet/releases/download/v#{version}/Keylet.zip"
   name "Keylet"
