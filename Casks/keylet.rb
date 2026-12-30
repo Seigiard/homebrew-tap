@@ -1,8 +1,11 @@
 cask "keylet" do
-  version "0.1.5"
-  sha256 "36f5b89ed40336360ec6b420c075afe44685e1b18f00c3fa15e66dcb28173e9b"
+  arch arm: "arm64", intel: "x86_64"
 
-  url "https://github.com/Seigiard/Keylet/releases/download/v#{version}/Keylet.zip"
+  version "0.1.6"
+  sha256 arm:   "19dddf95f9805651463f2a20c59d7d7025b2659f62959024d923fce504bf850f",
+         intel: "dca5fa693e830edaf5bc6d277a331e11716ed9723eeae1b7abf72b19ef957c80"
+
+  url "https://github.com/Seigiard/Keylet/releases/download/v#{version}/Keylet-#{arch}.zip"
   name "Keylet"
   desc "Menu bar utility for keyboard layouts and Hyper key navigation"
   homepage "https://github.com/Seigiard/Keylet"

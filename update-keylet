@@ -1,21 +1,32 @@
 #!/bin/bash
 set -euo pipefail
 
-version=${1:?Pass a version such as 0.1.0}
+version=${1:?Pass a version such as 0.1.6}
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 2
 cd "$(dirname "$0")"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 base="https://github.com/Seigiard/Keylet/releases/download/v$version"
-for file in Keylet.zip Keylet.zip.sha256; do
-    curl -fsSL --retry 3 "$base/$file" -o "$work/$file"
-done
-digest=$(shasum -a 256 "$work/Keylet.zip" | cut -d ' ' -f1)
-grep -Fxq "$digest  Keylet.zip" "$work/Keylet.zip.sha256"
-ditto -x -k "$work/Keylet.zip" "$work/archive"
-app="$work/archive/Keylet.app"
-codesign --verify --strict --all-architectures \
-    -R='identifier "dev.seigiard.Keylet" and certificate leaf = H"4B1AEBA7B2AD71E30A26112072C2D922248AE3DD"' "$app"
-test "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" = "$version"
+verify_archive() {
+    local arch=$1 file="Keylet-$1.zip" digest app
+    for asset in "$file" "$file.sha256"; do
+        curl -fsSL --retry 3 "$base/$asset" -o "$work/$asset"
+    done
+    digest=$(shasum -a 256 "$work/$file" | cut -d ' ' -f1)
+    grep -Fxq "$digest  $file" "$work/$file.sha256"
+    ditto -x -k "$work/$file" "$work/$arch"
+    app="$work/$arch/Keylet.app"
+    codesign --verify --strict --all-architectures \
+        -R='identifier "dev.seigiard.Keylet" and certificate leaf = H"4B1AEBA7B2AD71E30A26112072C2D922248AE3DD"' "$app"
+    test "$(plutil -extract CFBundleShortVersionString raw "$app/Contents/Info.plist")" = "$version"
+    test "$(xcrun lipo -archs "$app/Contents/MacOS/Keylet")" = "$arch"
+    echo "$digest" > "$work/$arch.digest"
+}
+
+verify_archive arm64
+verify_archive x86_64
+arm=$(<"$work/arm64.digest")
+intel=$(<"$work/x86_64.digest")
 sed -E -i '' -e "s/^  version .*/  version \"$version\"/" \
-    -e "s/^  sha256 .*/  sha256 \"$digest\"/" Casks/keylet.rb
+    -e "s/^(  sha256 arm: +).*/\\1\"$arm\",/" \
+    -e "s/^( +intel: +).*/\\1\"$intel\"/" Casks/keylet.rb
